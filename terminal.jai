@@ -5,6 +5,13 @@ main :: () {
 	image_height := cast(int)(image_width / aspect_ratio);
 	image_height = ifx image_height < 1 then 1 else image_height;
 
+	// world
+	world: HITTABLE_LIST;
+
+	list_add(*world, .{kind = .SPHERE, sphere = .{center = .{0, 0, -1}, radius = 0.5}});
+	list_add(*world, .{kind = .SPHERE, sphere = .{center = .{0, -100.5, -1}, radius = 100}});
+
+	// camera
 	focal_length := 1.0;
 	viewport_height := 2.0;
 	viewport_width := viewport_height * (cast(float) image_width / cast(float) image_height);
@@ -26,8 +33,7 @@ main :: () {
 			pixel_center := pixel00_loc + (cast(float) x * pixel_delta_u) + (cast(float) y * pixel_delta_v);
 			ray_direction := pixel_center - camera_center;
 			r := ray_make(camera_center, ray_direction);
-			pixel_color := ray_color(*r);
-			//pixel_color := Vector3.{cast(float)x / cast(float)(WIDTH - 1), cast(float)y / cast(float)(HEIGHT - 1), 0.0};
+			pixel_color := ray_color(*r, world);
 			write_color(pixel_color);
 		}
 		print("\e[0m\n");
@@ -46,25 +52,10 @@ write_color :: (color: Vector3) {
 	print("\e[38;2;%;%;%m██", rbyte, gbyte, bbyte);
 }
 
-hit_sphere :: (center: Vector3, radius: float, r: *ray) -> float {
-	oc := center - r.orig;
-	a := length_squared(r.dir);
-	h := dot(r.dir, oc);
-	c := length_squared(oc) - radius * radius; 
-	discriminant := h * h - a * c;
-
-	if  discriminant < 0 {
-		return -1.0;
-	} else {
-		return (h - sqrt(discriminant) ) / a;
-	}
-}
-
-ray_color :: (r: *ray) -> Vector3 {
-	t := hit_sphere(Vector3.{0, 0, -1}, 0.5, r);
-	if t > 0.0 {
-		N := unit_vector(at(r, t) - Vector3.{0, 0, -1});
-		return 0.5 * Vector3.{N.x + 1, N.y + 1, N.z + 1};
+ray_color :: (r: *ray, world: HITTABLE_LIST) -> Vector3 {
+	rec: HIT_RECORD;
+	if hit_list(*world, r, 0.001, FLOAT32_INFINITY, *rec) {
+		return 0.5 * (rec.normal + Vector3.{1, 1, 1});
 	}
 
 	unit_direction := unit_vector(r.dir);
@@ -73,6 +64,7 @@ ray_color :: (r: *ray) -> Vector3 {
 }
 
 #load "ray.jai";
+#load "hittable.jai";
 
 #import "Basic";
 #import "Math";

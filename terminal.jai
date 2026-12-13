@@ -48,15 +48,15 @@ write_color :: (color: Vector3) {
 
 hit_sphere :: (center: Vector3, radius: float, r: *ray) -> float {
 	oc := center - r.orig;
-	a := dot(r.dir, r.dir);
-	b := -2.0 * dot(r.dir, oc);
-	c := dot(oc, oc) - radius * radius;
-	discriminant := b * b - 4 * a * c;
+	a := length_squared(r.dir);
+	h := dot(r.dir, oc);
+	c := length_squared(oc) - radius * radius; 
+	discriminant := h * h - a * c;
 
 	if  discriminant < 0 {
 		return -1.0;
 	} else {
-		return (-b - sqrt(discriminant) ) / (2.0 * a);
+		return (h - sqrt(discriminant) ) / a;
 	}
 }
 

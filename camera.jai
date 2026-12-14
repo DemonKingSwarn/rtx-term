@@ -2,6 +2,7 @@ aspect_ratio : float = 1.0;
 image_width : int = 100;
 image_height : int;
 samples_per_pixel : int = 10;
+max_depth : int = 10;
 
 initialize :: () {
 	focal_length = 1.0;
@@ -39,10 +40,16 @@ render :: (world: *HITTABLE_LIST) {
 	}
 }
 
-ray_color :: (r: *ray, world: HITTABLE_LIST) -> Vector3 {
+ray_color :: (r: *ray, depth: int, world: HITTABLE_LIST) -> Vector3 {
+	if depth <= 0 {
+		return Vector3.{0, 0, 0};
+	}
+
 	rec: HIT_RECORD;
 	if hit_list(*world, r, Interval.{0.001, INF}, *rec) {
-		return 0.5 * (rec.normal + Vector3.{1, 1, 1});
+		direction := rec.normal + random_unit_vector();
+		scattered := ray_make(rec.p, direction);
+		return 0.1 * ray_color(*scattered, depth-1, world);
 	}
 
 	unit_direction := unit_vector(r.dir);
@@ -64,7 +71,7 @@ pixel_color_at :: (x: int, y: int, world: *HITTABLE_LIST) -> Vector3 {
             + offset_y * pixel_delta_v;
 
         r := ray_make(center, sample_point - center);
-        pixel_color += ray_color(*r, world);
+        pixel_color += ray_color(*r, max_depth, world);
     }
 
     return (1.0 / cast(float)(samples_per_pixel)) * pixel_color;
@@ -81,6 +88,14 @@ get_ray :: (i: int, j: int) -> ray {
 
 sample_square :: () -> Vector3 {
 	return Vector3.{random_float() - 0.5, random_float() - 0.5, 0};
+}
+
+linear_to_gamma :: (linear_component: float) -> float {
+	if linear_component > 0 {
+		return sqrt(linear_component);
+	}
+
+	return 0;
 }
 
 #scope_file

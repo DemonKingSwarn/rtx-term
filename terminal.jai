@@ -3,30 +3,65 @@ main :: () {
 	aspect_ratio = 16.0 / 9.0;
 	image_width = 100;
 	
-	samples_per_pixel = 100;
+	samples_per_pixel = 500;
 	max_depth = 50;
 	vfov = 20;
-	look_from = .{-2, 2, 1};
-	look_at = .{0, 0, -1};
+	look_from = .{13, 2, 3};
+	look_at = .{0, 0, 0};
 	vup = .{0, 1, 0};
 
-	defocus_angle = 10.0;
-	focus_dist = 3.4;
+	defocus_angle = 0.6;
+	focus_dist = 10.0;
 
 	// world
 	world: HITTABLE_LIST;
 
-	material_ground := MATERIAL.{kind = .LAMBERTIAN, albedo = .{0.8, 0.8, 0}};
-	material_center := MATERIAL.{kind = .LAMBERTIAN, albedo = .{0.1, 0.2, 0.5}};
-	material_left := dielectric_make(1.50);
-	material_bubble := dielectric_make(1.00 / 1.50);
-	material_right := metal_make(.{0.8, 0.6, 0.2}, 1.0);
+	material_ground := MATERIAL.{kind = .LAMBERTIAN, albedo = .{0.5, 0.5, 0.5}};
+	list_add(*world, .{kind = .SPHERE, sphere = sphere_make(.{ 0.0, -1000, -1.0}, 1000, material_ground)});
 
-	list_add(*world, .{kind = .SPHERE, sphere = sphere_make(.{ 0.0, -100.5, -1.0}, 100.0, material_ground)});
-	list_add(*world, .{kind = .SPHERE, sphere = sphere_make(.{ 0.0,    0.0, -1.2},   0.5, material_center)});
-	list_add(*world, .{kind = .SPHERE, sphere = sphere_make(.{-1.0,    0.0, -1.0},   0.5, material_left)});
-	list_add(*world, .{kind = .SPHERE, sphere = sphere_make(.{-1.0,    0.0, -1.0},   0.4, material_bubble)});
-	list_add(*world, .{kind = .SPHERE, sphere = sphere_make(.{ 1.0,    0.0, -1.0},   0.5, material_right)});
+	for a: -11..11 {
+		for b: -11..11 {
+			choose_mat := random_float();
+			center := Vector3.{a + 0.9*random_float(), 0.2, b + 0.9*random_float()};
+
+			if length(center - Vector3.{4, 0.2, 0}) > 0.9 {
+				sphere_material: MATERIAL;
+
+				if choose_mat < 0.8 {
+					albedo := random_vec();
+					sphere_material = .{kind = .LAMBERTIAN, albedo = albedo};
+					list_add(*world, .{kind = .SPHERE, sphere = sphere_make(center, 0.2, sphere_material)});
+				} else if choose_mat < 0.95 {
+					albedo := random_vec(0.5, 1.0);
+					fuzz := random_float(0, 0.5);
+					sphere_material = metal_make(albedo, fuzz);
+					list_add(*world, .{kind = .SPHERE, sphere = sphere_make(center, 0.2, sphere_material)});
+				} else {
+					sphere_material = dielectric_make(1.5);
+					list_add(*world, .{kind = .SPHERE, sphere = sphere_make(center, 0.2, sphere_material)});
+				}
+			}
+		}
+	}
+
+	material1 := dielectric_make(1.5);
+	list_add(*world, .{
+		kind = .SPHERE,
+		sphere = sphere_make(.{0, 1, 0}, 1.0, material1)
+	});
+
+	material2 := MATERIAL.{kind = .LAMBERTIAN, albedo = .{0.4, 0.2, 0.1}};
+	list_add(*world, .{
+		kind = .SPHERE,
+		sphere = sphere_make(.{-4, 1, 0}, 1.0, material2)
+	});
+
+	material3 := metal_make(.{0.7, 0.6, 0.5}, 0.0);
+	list_add(*world, .{
+		kind = .SPHERE,
+		sphere = sphere_make(.{4, 1, 0}, 1.0, material3)
+	});
+
 
 	// camera
 	initialize();

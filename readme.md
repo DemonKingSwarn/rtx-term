@@ -2,6 +2,8 @@
 
 [raytracing in one weekend](https://raytracing.github.io/books/RayTracingInOneWeekend.html) done in ANSI colour sequences ;)
 
+![showcase](./.assets/show.png)
+
 ## Building & rendering
 
 ```sh

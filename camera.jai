@@ -59,6 +59,16 @@ render :: (world: *HITTABLE_LIST) {
 	}
 }
 
+linear_to_gamma :: (linear_component: float) -> float {
+	if linear_component > 0 {
+		return sqrt(linear_component);
+	}
+
+	return 0;
+}
+
+#scope_file
+
 ray_color :: (r: *ray, depth: int, world: HITTABLE_LIST) -> Vector3 {
 	if depth <= 0 {
 		return Vector3.{0, 0, 0};
@@ -119,20 +129,12 @@ sample_square :: () -> Vector3 {
 	return Vector3.{random_float() - 0.5, random_float() - 0.5, 0};
 }
 
-linear_to_gamma :: (linear_component: float) -> float {
-	if linear_component > 0 {
-		return sqrt(linear_component);
-	}
 
-	return 0;
-}
 
 defocus_disk_sample :: () -> Vector3 {
 	p := random_in_unit_disk();
 	return center + p.x * defocus_disk_u + p.y * defocus_disk_v;
 }
-
-#scope_file
 
 focal_length : float;
 viewport_width : float;

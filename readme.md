@@ -22,3 +22,7 @@ You can also use the pre-rendered text file in the repo.
 ```sh
 cat render.txt
 ```
+
+## References
+
+- tsoding - [Terminal is All You Need](https://www.youtube.com/watch?v=hKXsGZGeOic)

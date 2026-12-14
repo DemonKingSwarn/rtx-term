@@ -6,6 +6,11 @@
 
 ## Building & rendering
 
+> [!NOTE]
+>
+> viewing requires a truecolor-capable terminal with Unicode support.
+
+
 ```sh
 jai terminal.jai
 ./terminal
@@ -13,9 +18,6 @@ jai terminal.jai
 
 You can also use the pre-rendered text file in the repo.
 
-> [!NOTE]
->
-> viewing requires a truecolor-capable terminal with Unicode support.
 
 ```sh
 cat render.txt

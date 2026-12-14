@@ -3,22 +3,36 @@ image_width : int = 100;
 image_height : int;
 samples_per_pixel : int = 10;
 max_depth : int = 10;
+vfov : float = 90;
+
+look_from : Vector3 = Vector3.{0, 0, 0};
+look_at : Vector3 = Vector3.{0, 0, -1};
+vup : Vector3 = Vector3.{0, 1, 0};
 
 initialize :: () {
-	focal_length = 1.0;
-	viewport_height = 2.0;
+	image_height = cast(int)(image_width / aspect_ratio);
+	image_height = ifx image_height < 1 then 1 else image_height;
+
+	focal_length = length(look_from - look_at);
+	theta := deg_to_rad(vfov);
+	h := tan(theta / 2);
+	viewport_height = 2 * h * focal_length;
 	viewport_width = viewport_height * (cast(float) image_width / cast(float) image_height);
-	center = Vector3.{0, 0, 0};
+	center = look_from;
 
 	pixel_samples_scale = 1.0 / samples_per_pixel;
 
-	viewport_u := Vector3.{viewport_width, 0, 0};
-	viewport_v := Vector3.{0, -viewport_height, 0};
+	w = unit_vector(look_from - look_at);
+	u = unit_vector(cross(vup, w));
+	v = cross(w, u);
+
+	viewport_u := viewport_width * u;
+	viewport_v := viewport_height * -v;
 
 	pixel_delta_u = viewport_u / cast(float)image_width;
 	pixel_delta_v = viewport_v / cast(float)image_height;
 
-	viewport_upper_left := center - Vector3.{0, 0, focal_length} - 0.5 * viewport_u - 0.5 * viewport_v;
+	viewport_upper_left := center - (focal_length * w) - viewport_u/2 - viewport_v/2;
 	pixel00_loc = viewport_upper_left + 0.5 * (pixel_delta_u + pixel_delta_v);
 }
 
@@ -119,4 +133,5 @@ center : Vector3;
 pixel_delta_u : Vector3;
 pixel_delta_v : Vector3;
 pixel00_loc : Vector3;
+u, v, w : Vector3;
 

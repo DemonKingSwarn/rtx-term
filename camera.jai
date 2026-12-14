@@ -59,13 +59,7 @@ render :: (world: *HITTABLE_LIST) {
 	}
 }
 
-linear_to_gamma :: (linear_component: float) -> float {
-	if linear_component > 0 {
-		return sqrt(linear_component);
-	}
 
-	return 0;
-}
 
 #scope_file
 

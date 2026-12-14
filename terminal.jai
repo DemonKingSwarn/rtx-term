@@ -71,16 +71,6 @@ main :: () {
 	render(*world);
 }
 
-write_color :: (top: Vector3, bottom: Vector3) {
-	print("\e[38;2;%;%;%;48;2;%;%;%m▀",
-		  cast(int)(256 * clamp(Interval.{0.0, 0.999}, linear_to_gamma(top.x))),
-		  cast(int)(256 * clamp(Interval.{0.0, 0.999}, linear_to_gamma(top.y))),
-		  cast(int)(256 * clamp(Interval.{0.0, 0.999}, linear_to_gamma(top.z))),
-		  cast(int)(256 * clamp(Interval.{0.0, 0.999}, linear_to_gamma(bottom.x))),
-		  cast(int)(256 * clamp(Interval.{0.0, 0.999}, linear_to_gamma(bottom.y))),
-		  cast(int)(256 * clamp(Interval.{0.0, 0.999}, linear_to_gamma(bottom.z))));
-}
-
 
 #load "ray.jai";
 #load "hittable.jai";
@@ -88,6 +78,7 @@ write_color :: (top: Vector3, bottom: Vector3) {
 #load "camera.jai";
 #load "utils.jai";
 #load "material.jai";
+#load "colour.jai";
 
 #import "Basic";
 #import "Math";

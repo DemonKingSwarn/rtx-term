@@ -31,13 +31,13 @@ list_add :: (list: *HITTABLE_LIST, object: HITTABLE) {
 	array_add(*list.objects, object);
 }
 
-hit_list :: (list: *HITTABLE_LIST, r: *ray, ray_tmin: float, ray_tmax: float, rec: *HIT_RECORD) -> bool {
+hit_list :: (list: *HITTABLE_LIST, r: *ray, ray_t: Interval, rec: *HIT_RECORD) -> bool {
 	temp_rec: HIT_RECORD;
 	hit_anything := false;
-	closest_so_far := ray_tmax;
+	closest_so_far := ray_t.max;
 
 	for *list.objects {
-		if hit_object(it, r, ray_tmin, closest_so_far, *temp_rec) {
+		if hit_object(it, r, Interval.{ray_t.min, closest_so_far}, *temp_rec) {
 			hit_anything = true;
 			closest_so_far = temp_rec.t;
 			rec.* = temp_rec;
@@ -47,15 +47,15 @@ hit_list :: (list: *HITTABLE_LIST, r: *ray, ray_tmin: float, ray_tmax: float, re
 	return hit_anything;
 }
 
-hit_object :: (h: *HITTABLE, r: *ray, ray_tmin: float, ray_tmax: float, rec: *HIT_RECORD) -> bool {
+hit_object :: (h: *HITTABLE, r: *ray, ray_t: Interval, rec: *HIT_RECORD) -> bool {
 	if h.kind == {
 		case .SPHERE;
-			return hit(*h.sphere, r, ray_tmin, ray_tmax, rec);
+			return hit(*h.sphere, r, ray_t, rec);
 	}
 	return false;
 }
 
-hit :: (sphere: *SPHERE, r: *ray, ray_tmin: float, ray_tmax: float, rec: *HIT_RECORD) -> bool {
+hit :: (sphere: *SPHERE, r: *ray, ray_t: Interval, rec: *HIT_RECORD) -> bool {
 	oc := sphere.center - r.orig;
 	a := length_squared(r.dir);
 	h := dot(r.dir, oc);
@@ -67,9 +67,9 @@ hit :: (sphere: *SPHERE, r: *ray, ray_tmin: float, ray_tmax: float, rec: *HIT_RE
 	sqrtd := sqrt(discriminant);
 
 	root := (h - sqrtd) / a;
-	if root <= ray_tmin || ray_tmax <= root {
+	if !surrounds(ray_t, root) {
 		root = (h + sqrtd) / a;
-		if root <= ray_tmin || ray_tmax <= root return false;
+		if !surrounds(ray_t, root) return false;
 	}
 
 	rec.t = root;

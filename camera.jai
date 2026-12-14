@@ -4,6 +4,8 @@ image_height : int;
 samples_per_pixel : int = 10;
 max_depth : int = 10;
 vfov : float = 90;
+defocus_angle : float = 0;
+focus_dist : float = 10;
 
 look_from : Vector3 = Vector3.{0, 0, 0};
 look_at : Vector3 = Vector3.{0, 0, -1};
@@ -13,10 +15,9 @@ initialize :: () {
 	image_height = cast(int)(image_width / aspect_ratio);
 	image_height = ifx image_height < 1 then 1 else image_height;
 
-	focal_length = length(look_from - look_at);
 	theta := deg_to_rad(vfov);
 	h := tan(theta / 2);
-	viewport_height = 2 * h * focal_length;
+	viewport_height = 2 * h * focus_dist;
 	viewport_width = viewport_height * (cast(float) image_width / cast(float) image_height);
 	center = look_from;
 
@@ -32,8 +33,12 @@ initialize :: () {
 	pixel_delta_u = viewport_u / cast(float)image_width;
 	pixel_delta_v = viewport_v / cast(float)image_height;
 
-	viewport_upper_left := center - (focal_length * w) - viewport_u/2 - viewport_v/2;
+	viewport_upper_left := center - (focus_dist * w) - viewport_u/2 - viewport_v/2;
 	pixel00_loc = viewport_upper_left + 0.5 * (pixel_delta_u + pixel_delta_v);
+
+	defocus_radius := focus_dist * tan(deg_to_rad(defocus_angle / 2));
+	defocus_disk_u = u * defocus_radius;
+	defocus_disk_v = v * defocus_radius;
 }
 
 render :: (world: *HITTABLE_LIST) {
@@ -104,7 +109,7 @@ pixel_color_at :: (x: int, y: int, world: *HITTABLE_LIST) -> Vector3 {
 get_ray :: (i: int, j: int) -> ray {
 	offset := sample_square();
 	pixel_sample := pixel00_loc + ((i + offset.x) * pixel_delta_u) + ((j + offset.y) * pixel_delta_v);
-	ray_origin := center;
+	ray_origin := ifx defocus_angle <= 0 then center else defocus_disk_sample();
 	ray_direction := pixel_sample - ray_origin;
 
 	return ray_make(ray_origin, ray_direction);
@@ -122,6 +127,11 @@ linear_to_gamma :: (linear_component: float) -> float {
 	return 0;
 }
 
+defocus_disk_sample :: () -> Vector3 {
+	p := random_in_unit_disk();
+	return center + p.x * defocus_disk_u + p.y * defocus_disk_v;
+}
+
 #scope_file
 
 focal_length : float;
@@ -129,6 +139,8 @@ viewport_width : float;
 viewport_height : float;
 pixel_samples_scale : float;
 
+defocus_disk_u : Vector3;
+defocus_disk_v : Vector3;
 center : Vector3;
 pixel_delta_u : Vector3;
 pixel_delta_v : Vector3;

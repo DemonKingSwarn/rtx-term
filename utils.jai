@@ -54,3 +54,12 @@ refract :: inline (uv: Vector3, n: Vector3, etai_over_etat: float) -> Vector3 {
 deg_to_rad :: (x: float) -> float {
 	return x * PI / 180;
 }
+
+random_in_unit_disk :: inline () -> Vector3 {
+	while true {
+		p := Vector3.{random_float(-1, 1), random_float(-1,1), 0};
+		if length_squared(p) < 1  {
+			return p;
+		}
+	}
+}

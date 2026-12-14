@@ -1,6 +1,7 @@
 HIT_RECORD :: struct {
 	p : Vector3;
 	normal : Vector3;
+	mat: MATERIAL;
 	t : float;
 	front_face: bool;
 }
@@ -8,6 +9,15 @@ HIT_RECORD :: struct {
 SPHERE :: struct {
 	center: Vector3;
 	radius: float;
+	mat: MATERIAL;
+}
+
+sphere_make :: (center: Vector3, radius: float, mat: MATERIAL) -> SPHERE {
+	return SPHERE.{
+		center = center,
+		radius = ifx radius > 0.0 then radius else 0.0,
+		mat = mat
+	};
 }
 
 HITTABLE_KIND :: enum {
@@ -76,6 +86,7 @@ hit :: (sphere: *SPHERE, r: *ray, ray_t: Interval, rec: *HIT_RECORD) -> bool {
 	rec.p = at(r, rec.t);
 	outward_normal := (rec.p - sphere.center) / sphere.radius;
 	set_face_normal(rec, r, outward_normal);
+	rec.mat = sphere.mat;
 
 	return true;
 }

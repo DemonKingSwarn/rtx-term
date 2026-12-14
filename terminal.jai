@@ -10,8 +10,15 @@ main :: () {
 	// world
 	world: HITTABLE_LIST;
 
-	list_add(*world, .{kind = .SPHERE, sphere = .{center = .{0, 0, -1}, radius = 0.5}});
-	list_add(*world, .{kind = .SPHERE, sphere = .{center = .{0, -100.5, -1}, radius = 100}});
+	material_ground := MATERIAL.{kind = .LAMBERTIAN, albedo = .{0.8, 0.8, 0.0}};
+	material_center := MATERIAL.{kind = .LAMBERTIAN, albedo = .{0.1, 0.2, 0.5}};
+	material_left  := metal_make(.{0.8, 0.8, 0.8}, 0.3);
+	material_right := metal_make(.{0.8, 0.6, 0.2}, 1.0);
+
+	list_add(*world, .{kind = .SPHERE, sphere = sphere_make(.{ 0.0, -100.5, -1.0}, 100.0, material_ground)});
+	list_add(*world, .{kind = .SPHERE, sphere = sphere_make(.{ 0.0,    0.0, -1.2},   0.5, material_center)});
+	list_add(*world, .{kind = .SPHERE, sphere = sphere_make(.{-1.0,    0.0, -1.0},   0.5, material_left)});
+	list_add(*world, .{kind = .SPHERE, sphere = sphere_make(.{ 1.0,    0.0, -1.0},   0.5, material_right)});
 
 	// camera
 	initialize();
@@ -37,6 +44,7 @@ write_color :: (top: Vector3, bottom: Vector3) {
 #load "interval.jai";
 #load "camera.jai";
 #load "utils.jai";
+#load "material.jai";
 
 #import "Basic";
 #import "Math";

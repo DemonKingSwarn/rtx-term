@@ -34,3 +34,12 @@ random_on_hemisphere :: inline (normal: *Vector3) -> Vector3 {
 		return -on_unit_sphere;
 	}
 }
+
+near_zero :: (v: Vector3) -> bool {
+    s := 0.00000001;
+    return abs(v.x) < s && abs(v.y) < s && abs(v.z) < s;
+}
+
+reflect :: inline (v: Vector3, n: Vector3) -> Vector3 {
+    return v - (2.0 * dot(v, n)) * n;
+}

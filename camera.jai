@@ -47,9 +47,19 @@ ray_color :: (r: *ray, depth: int, world: HITTABLE_LIST) -> Vector3 {
 
 	rec: HIT_RECORD;
 	if hit_list(*world, r, Interval.{0.001, INF}, *rec) {
-		direction := rec.normal + random_unit_vector();
-		scattered := ray_make(rec.p, direction);
-		return 0.1 * ray_color(*scattered, depth-1, world);
+		scattered: ray;
+		attenuation: Vector3;
+
+		if scatter(*rec.mat, r, *rec, *attenuation, *scattered) {
+			bounced := ray_color(*scattered, depth - 1, world);
+			return Vector3.{
+				attenuation.x * bounced.x,
+				attenuation.y * bounced.y,
+				attenuation.z * bounced.z
+			};
+		}
+
+		return Vector3.{0, 0, 0};
 	}
 
 	unit_direction := unit_vector(r.dir);

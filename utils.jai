@@ -43,3 +43,10 @@ near_zero :: (v: Vector3) -> bool {
 reflect :: inline (v: Vector3, n: Vector3) -> Vector3 {
     return v - (2.0 * dot(v, n)) * n;
 }
+
+refract :: inline (uv: Vector3, n: Vector3, etai_over_etat: float) -> Vector3 {
+	cos_theta := min(dot(-uv, n), 1.0);
+	r_out_perp := etai_over_etat * (uv + cos_theta * n);
+	r_out_parallel := -sqrt(abs(1.0 - length_squared(r_out_perp))) * n;
+	return r_out_perp + r_out_parallel;
+}

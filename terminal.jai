@@ -12,12 +12,14 @@ main :: () {
 
 	material_ground := MATERIAL.{kind = .LAMBERTIAN, albedo = .{0.8, 0.8, 0.0}};
 	material_center := MATERIAL.{kind = .LAMBERTIAN, albedo = .{0.1, 0.2, 0.5}};
-	material_left  := metal_make(.{0.8, 0.8, 0.8}, 0.3);
+	material_left  := dielectric_make(1.50);
+	material_bubble  := dielectric_make(1.00 / 1.50);
 	material_right := metal_make(.{0.8, 0.6, 0.2}, 1.0);
 
 	list_add(*world, .{kind = .SPHERE, sphere = sphere_make(.{ 0.0, -100.5, -1.0}, 100.0, material_ground)});
 	list_add(*world, .{kind = .SPHERE, sphere = sphere_make(.{ 0.0,    0.0, -1.2},   0.5, material_center)});
 	list_add(*world, .{kind = .SPHERE, sphere = sphere_make(.{-1.0,    0.0, -1.0},   0.5, material_left)});
+	list_add(*world, .{kind = .SPHERE, sphere = sphere_make(.{-1.0,    0.0, -1.0},   0.4, material_bubble)});
 	list_add(*world, .{kind = .SPHERE, sphere = sphere_make(.{ 1.0,    0.0, -1.0},   0.5, material_right)});
 
 	// camera

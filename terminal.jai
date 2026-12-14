@@ -1,7 +1,7 @@
 
 main :: () {
 	aspect_ratio := 16.0 / 9.0;
-	image_width := 50;
+	image_width := 100;
 	image_height := cast(int)(image_width / aspect_ratio);
 	image_height = ifx image_height < 1 then 1 else image_height;
 
@@ -28,28 +28,27 @@ main :: () {
 
 	print("\n\n\n");
 
-	for y: 0..image_height-1 {
+	y := 0;
+	while y < image_height {
 		for x: 0..image_width-1 {
-			pixel_center := pixel00_loc + (cast(float) x * pixel_delta_u) + (cast(float) y * pixel_delta_v);
-			ray_direction := pixel_center - camera_center;
-			r := ray_make(camera_center, ray_direction);
-			pixel_color := ray_color(*r, world);
-			write_color(pixel_color);
+			top := pixel_color_at(x, y, pixel00_loc, pixel_delta_u, pixel_delta_v, camera_center, world);
+			bottom := top;
+
+			if y + 1 < image_height {
+				bottom = pixel_color_at(x, y + 1, pixel00_loc, pixel_delta_u, pixel_delta_v, camera_center, world);
+			}
+
+			write_color(top, bottom);
 		}
 		print("\e[0m\n");
+		y += 2;
 	}
 }
 
-write_color :: (color: Vector3) {
-	r := color.x; 
-	g := color.y; 
-	b := color.z;
-
-	rbyte := cast(int)(255.999 * r);
-	gbyte := cast(int)(255.999 * g);
-	bbyte := cast(int)(255.999 * b);
-
-	print("\e[38;2;%;%;%m██", rbyte, gbyte, bbyte);
+write_color :: (top: Vector3, bottom: Vector3) {
+	print("\e[38;2;%;%;%;48;2;%;%;%m▀",
+		cast(int)(255.999 * top.x),    cast(int)(255.999 * top.y),    cast(int)(255.999 * top.z),
+		cast(int)(255.999 * bottom.x), cast(int)(255.999 * bottom.y), cast(int)(255.999 * bottom.z));
 }
 
 ray_color :: (r: *ray, world: HITTABLE_LIST) -> Vector3 {
@@ -61,6 +60,13 @@ ray_color :: (r: *ray, world: HITTABLE_LIST) -> Vector3 {
 	unit_direction := unit_vector(r.dir);
 	a := 0.5*(unit_direction.y + 1.0);
 	return (1.0-a)*Vector3.{1.0, 1.0, 1.0} + a * Vector3.{0.5, 0.7, 1.0};
+}
+
+pixel_color_at :: (x: int, y: int, pixel00_loc: Vector3, pixel_delta_u: Vector3, pixel_delta_v: Vector3, camera_center: Vector3, world: HITTABLE_LIST) -> Vector3 {
+	pixel_center := pixel00_loc + (cast(float) x * pixel_delta_u) + (cast(float) y * pixel_delta_v);
+	ray_direction := pixel_center - camera_center;
+	r := ray_make(camera_center, ray_direction);
+	return ray_color(*r, world);
 }
 
 #load "ray.jai";
